@@ -21,6 +21,19 @@ describe('AnomalyStore', () => {
     expect(store.error()).toBeNull();
   });
 
+  it('calcule les indicateurs à partir des anomalies chargées', () => {
+    const store = setup(() =>
+      of([
+        makeAnomaly({ severity: 'Critique', amountHt: 100, currency: 'EUR' }),
+        makeAnomaly({ severity: 'Faible', amountHt: 50, currency: 'MAD' }),
+      ]),
+    );
+    store.load();
+    expect(store.kpis().total).toBe(2);
+    expect(store.kpis().critical).toBe(1);
+    expect(store.kpis().amountsByCurrency.map((a) => a.currency)).toEqual(['EUR', 'MAD']);
+  });
+
   it('indique le chargement en cours', () => {
     const pending = new Subject<Anomaly[]>();
     const store = setup(() => pending);

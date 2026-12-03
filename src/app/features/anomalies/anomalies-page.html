@@ -16,6 +16,6 @@
   } @else if (store.isEmpty()) {
     <p class="state">Aucune anomalie à afficher.</p>
   } @else {
-    <p class="state" data-testid="loaded-count">{{ store.anomalies().length }} anomalies chargées.</p>
+    <app-kpi-cards [kpis]="store.kpis()" />
   }
 </section>

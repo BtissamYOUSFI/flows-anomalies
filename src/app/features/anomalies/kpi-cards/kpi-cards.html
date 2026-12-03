@@ -1,0 +1,28 @@
+<div class="kpis">
+  <article class="kpi" data-testid="kpi-total">
+    <h2 class="kpi-label">Anomalies</h2>
+    <p class="kpi-value">{{ kpis().total }}</p>
+    <p class="kpi-hint">détectées sur les factures</p>
+  </article>
+
+  <article class="kpi kpi--critical" data-testid="kpi-critical">
+    <h2 class="kpi-label">Anomalies critiques</h2>
+    <p class="kpi-value">{{ kpis().critical }}</p>
+    <p class="kpi-hint">{{ criticalRatio() | percent: '1.0-0' }} du total</p>
+  </article>
+
+  <article class="kpi" data-testid="kpi-amounts">
+    <h2 class="kpi-label">Montants HT concernés</h2>
+    @for (line of kpis().amountsByCurrency; track line.currency) {
+      <p class="kpi-amount" [attr.data-currency]="line.currency">
+        <span class="kpi-amount-value">
+          {{ line.amount | currency: line.currency : 'symbol' : '1.0-2' }}
+        </span>
+        <span class="kpi-hint">{{ line.count }} anomalie{{ line.count > 1 ? 's' : '' }}</span>
+      </p>
+    } @empty {
+      <p class="kpi-value">—</p>
+    }
+    <p class="kpi-hint kpi-note">Montants présentés séparément par devise</p>
+  </article>
+</div>

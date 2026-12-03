@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Anomaly } from '../models/anomaly.model';
+import { computeKpis } from '../utils/anomaly-kpis';
 import { AnomalyDataService } from './anomaly-data.service';
 
 /**
@@ -18,6 +19,9 @@ export class AnomalyStore {
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly isEmpty = computed(() => !this._loading() && this._anomalies().length === 0);
+
+  /** Indicateurs recalculés automatiquement à chaque changement des anomalies. */
+  readonly kpis = computed(() => computeKpis(this._anomalies()));
 
   load(): void {
     this._loading.set(true);
