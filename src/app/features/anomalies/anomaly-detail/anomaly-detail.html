@@ -21,6 +21,15 @@
     <app-status-badge [status]="a.status" />
   </div>
 
+  <section class="block" data-testid="status-block">
+    <h3>Qualifier le statut</h3>
+    <app-status-selector [status]="a.status" (statusChange)="onStatusChange($event)" />
+    <p class="feedback" role="status" aria-live="polite" data-testid="status-feedback">
+      {{ feedback() }}
+    </p>
+    <p class="hint">Modification locale, non enregistrée (aucun backend).</p>
+  </section>
+
   <section class="block">
     <h3>Description</h3>
     <p class="description">{{ a.description }}</p>

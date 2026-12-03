@@ -115,6 +115,46 @@ describe('AnomaliesPage (intégration avec le jeu de données fourni)', () => {
     expect(detail()).toBeNull();
   });
 
+  describe('changement de statut', () => {
+    const rowStatus = (id: string) => text(el.querySelector(`tr[data-id="${id}"] app-status-badge`));
+    const detail = () => el.querySelector('[data-testid="anomaly-detail"]')!;
+
+    async function openAndSetStatus(id: string, status: string) {
+      el.querySelector<HTMLElement>(`tr[data-id="${id}"]`)!.click();
+      await fixture.whenStable();
+      detail().querySelector<HTMLInputElement>(`input[data-status="${status}"]`)!.click();
+      await fixture.whenStable();
+    }
+
+    it('rend le nouveau statut visible dans le tableau et le détail', async () => {
+      expect(rowStatus('AN-001')).toBe('Ouverte');
+
+      await openAndSetStatus('AN-001', 'Résolue');
+
+      expect(rowStatus('AN-001')).toBe('Résolue');
+      expect(text(detail().querySelector('app-status-badge'))).toBe('Résolue');
+      expect(text(detail().querySelector('[data-testid="status-feedback"]'))).toBe(
+        'Statut mis à jour : Résolue',
+      );
+    });
+
+    it('met à jour la liste et les indicateurs quand un filtre statut est actif', async () => {
+      await choose('#filter-status', 'Ouverte');
+      expect(kpi('kpi-total')).toBe('5');
+      expect(kpi('kpi-critical')).toBe('1');
+
+      await openAndSetStatus('AN-001', 'En cours');
+
+      // AN-001 (critique, 12 500 €) n'est plus « Ouverte » : il sort de la sélection.
+      expect(rowIds()).not.toContain('AN-001');
+      expect(kpi('kpi-total')).toBe('4');
+      expect(kpi('kpi-critical')).toBe('0');
+      expect(el.querySelector('[data-currency="EUR"]')).toBeNull();
+      // Le détail reste ouvert pour permettre de revenir sur le choix.
+      expect(text(detail().querySelector('app-status-badge'))).toBe('En cours');
+    });
+  });
+
   it('affiche un message quand aucun résultat, puis réinitialise', async () => {
     await search('introuvable');
     expect(rowIds()).toEqual([]);

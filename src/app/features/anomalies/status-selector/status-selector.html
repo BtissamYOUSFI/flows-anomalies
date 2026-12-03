@@ -1,0 +1,16 @@
+<fieldset class="selector">
+  <legend class="sr-only">Statut de traitement</legend>
+  @for (option of statuses; track option) {
+    <label [class]="'option option--' + slugs[option]" [class.checked]="option === status()">
+      <input
+        type="radio"
+        name="anomaly-status"
+        [value]="option"
+        [checked]="option === status()"
+        [attr.data-status]="option"
+        (change)="choose(option)"
+      />
+      <span>{{ option }}</span>
+    </label>
+  }
+</fieldset>

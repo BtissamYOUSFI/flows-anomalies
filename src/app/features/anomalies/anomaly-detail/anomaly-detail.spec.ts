@@ -1,7 +1,8 @@
 import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 import { LOCALE_ID } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnomalyStatus } from '../../../core/models/anomaly.model';
 import { makeAnomaly } from '../../../testing/anomaly.fixtures';
 import { AnomalyDetail } from './anomaly-detail';
 
@@ -10,12 +11,14 @@ registerLocaleData(localeFr);
 const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 describe('AnomalyDetail', () => {
+  let fixture: ComponentFixture<AnomalyDetail>;
+
   function render() {
     TestBed.configureTestingModule({
       imports: [AnomalyDetail],
       providers: [{ provide: LOCALE_ID, useValue: 'fr-FR' }],
     });
-    const fixture = TestBed.createComponent(AnomalyDetail);
+    fixture = TestBed.createComponent(AnomalyDetail);
     fixture.componentRef.setInput(
       'anomaly',
       makeAnomaly({
@@ -58,6 +61,44 @@ describe('AnomalyDetail', () => {
     const { el, closed } = render();
     el.querySelector<HTMLButtonElement>('[data-testid="close-detail"]')!.click();
     expect(closed()).toBe(1);
+  });
+
+  it('émet le statut choisi et affiche une confirmation', () => {
+    const { el } = render();
+    const emitted: AnomalyStatus[] = [];
+    fixture.componentInstance.statusChange.subscribe((s) => emitted.push(s));
+
+    el.querySelector<HTMLInputElement>('input[data-status="Résolue"]')!.click();
+    fixture.detectChanges();
+
+    expect(emitted).toEqual(['Résolue']);
+    expect(text(el.querySelector('[data-testid="status-feedback"]'))).toBe(
+      'Statut mis à jour : Résolue',
+    );
+  });
+
+  it('conserve la confirmation quand la même anomalie est mise à jour (nouvelle instance)', () => {
+    const { el } = render();
+    el.querySelector<HTMLInputElement>('input[data-status="Résolue"]')!.click();
+    // Simule le retour du store : même identifiant, nouvel objet avec le nouveau statut.
+    fixture.componentRef.setInput('anomaly', { ...fixture.componentInstance.anomaly(), status: 'Résolue' });
+    fixture.detectChanges();
+
+    expect(text(el.querySelector('[data-testid="status-feedback"]'))).toBe(
+      'Statut mis à jour : Résolue',
+    );
+    expect(text(el.querySelector('app-status-badge'))).toBe('Résolue');
+  });
+
+  it('efface la confirmation quand une autre anomalie est affichée', () => {
+    const { el } = render();
+    el.querySelector<HTMLInputElement>('input[data-status="Résolue"]')!.click();
+    fixture.detectChanges();
+
+    fixture.componentRef.setInput('anomaly', makeAnomaly({ id: 'AN-009' }));
+    fixture.detectChanges();
+
+    expect(text(el.querySelector('[data-testid="status-feedback"]'))).toBe('');
   });
 
   it('émet close sur la touche Échap', () => {

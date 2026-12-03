@@ -37,6 +37,7 @@
           class="workspace-detail"
           [anomaly]="selected"
           (close)="store.clearSelection()"
+          (statusChange)="store.updateStatus(selected.id, $event)"
         />
       }
     </div>

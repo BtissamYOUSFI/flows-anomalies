@@ -78,6 +78,20 @@
   }
 }
 
+.feedback {
+  min-height: 1.2rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #166534;
+}
+
+.hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
 .description {
   margin: 0 0 0.5rem;
 }

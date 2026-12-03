@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AnomalyFilters, EMPTY_FILTERS } from '../models/anomaly-filters';
-import { Anomaly } from '../models/anomaly.model';
+import { Anomaly, AnomalyStatus } from '../models/anomaly.model';
 import { filterAnomalies, hasActiveFilters, listCategories } from '../utils/anomaly-filter';
 import { computeKpis } from '../utils/anomaly-kpis';
 import { sortBySeverity } from '../utils/anomaly-sort';
@@ -79,5 +79,15 @@ export class AnomalyStore {
 
   clearSelection(): void {
     this._selectedId.set(null);
+  }
+
+  /**
+   * Modifie localement le statut (en mémoire, sans persistance).
+   * Mise à jour immuable : la liste, le détail et les indicateurs sont recalculés.
+   */
+  updateStatus(id: string, status: AnomalyStatus): void {
+    this._anomalies.update((list) =>
+      list.map((a) => (a.id === id && a.status !== status ? { ...a, status } : a)),
+    );
   }
 }

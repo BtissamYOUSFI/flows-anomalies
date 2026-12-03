@@ -114,6 +114,51 @@ describe('AnomalyStore', () => {
     });
   });
 
+  describe('changement de statut', () => {
+    function loadedStore() {
+      const store = setup(() =>
+        of([
+          makeAnomaly({ id: 'A', status: 'Ouverte' }),
+          makeAnomaly({ id: 'B', status: 'Ouverte' }),
+        ]),
+      );
+      store.load();
+      return store;
+    }
+
+    it('met à jour uniquement l’anomalie ciblée, sans modifier l’objet d’origine', () => {
+      const store = loadedStore();
+      const [before, other] = store.anomalies();
+
+      store.updateStatus('A', 'Résolue');
+
+      const [afterA, afterB] = store.anomalies();
+      expect(afterA.status).toBe('Résolue');
+      expect(afterA).not.toBe(before); // nouvel objet
+      expect(before.status).toBe('Ouverte'); // l'ancien objet n'a pas été modifié
+      expect(afterB).toBe(other); // l'autre anomalie est inchangée
+    });
+
+    it('répercute le changement sur le détail et sur les filtres', () => {
+      const store = loadedStore();
+      store.select('A');
+      store.updateFilters({ status: 'Ouverte' });
+
+      store.updateStatus('A', 'En cours');
+
+      expect(store.selectedAnomaly()?.status).toBe('En cours');
+      expect(store.visibleAnomalies().map((a) => a.id)).toEqual(['B']);
+      expect(store.kpis().total).toBe(1);
+    });
+
+    it('ne fait rien si le statut est identique', () => {
+      const store = loadedStore();
+      const before = store.anomalies()[0];
+      store.updateStatus('A', 'Ouverte');
+      expect(store.anomalies()[0]).toBe(before);
+    });
+  });
+
   it('indique le chargement en cours', () => {
     const pending = new Subject<Anomaly[]>();
     const store = setup(() => pending);
