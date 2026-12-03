@@ -1,0 +1,21 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Anomalies financières</h1>
+      <p class="subtitle">Consultation et qualification des anomalies détectées sur les factures</p>
+    </div>
+  </header>
+
+  @if (store.loading()) {
+    <p class="state" role="status">Chargement des anomalies…</p>
+  } @else if (store.error(); as error) {
+    <div class="state state--error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="btn" (click)="store.load()">Réessayer</button>
+    </div>
+  } @else if (store.isEmpty()) {
+    <p class="state">Aucune anomalie à afficher.</p>
+  } @else {
+    <p class="state" data-testid="loaded-count">{{ store.anomalies().length }} anomalies chargées.</p>
+  }
+</section>
