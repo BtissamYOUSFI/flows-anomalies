@@ -1,3 +1,10 @@
+.scope {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--primary);
+  font-weight: 500;
+}
+
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

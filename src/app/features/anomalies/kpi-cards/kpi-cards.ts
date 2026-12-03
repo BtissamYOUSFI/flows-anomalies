@@ -12,6 +12,8 @@ import { AnomalyKpis } from '../../../core/utils/anomaly-kpis';
 })
 export class KpiCards {
   readonly kpis = input.required<AnomalyKpis>();
+  /** Vrai quand les indicateurs portent sur une sélection filtrée. */
+  readonly filtered = input(false);
 
   protected readonly criticalRatio = computed(() => {
     const { total, critical } = this.kpis();

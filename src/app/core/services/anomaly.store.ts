@@ -1,5 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { AnomalyFilters, EMPTY_FILTERS } from '../models/anomaly-filters';
 import { Anomaly } from '../models/anomaly.model';
+import { filterAnomalies, hasActiveFilters, listCategories } from '../utils/anomaly-filter';
 import { computeKpis } from '../utils/anomaly-kpis';
 import { sortBySeverity } from '../utils/anomaly-sort';
 import { AnomalyDataService } from './anomaly-data.service';
@@ -15,17 +17,28 @@ export class AnomalyStore {
   private readonly _anomalies = signal<Anomaly[]>([]);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
+  private readonly _filters = signal<AnomalyFilters>(EMPTY_FILTERS);
 
   readonly anomalies = this._anomalies.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
+  readonly filters = this._filters.asReadonly();
   readonly isEmpty = computed(() => !this._loading() && this._anomalies().length === 0);
 
-  /** Anomalies affichées dans la liste, triées par ordre de traitement. */
-  readonly visibleAnomalies = computed(() => sortBySeverity(this._anomalies()));
+  /** Options du filtre catégorie, issues des données. */
+  readonly categories = computed(() => listCategories(this._anomalies()));
+  readonly hasActiveFilters = computed(() => hasActiveFilters(this._filters()));
 
-  /** Indicateurs recalculés automatiquement à chaque changement des anomalies. */
-  readonly kpis = computed(() => computeKpis(this._anomalies()));
+  /** Anomalies correspondant aux filtres et à la recherche. */
+  private readonly filteredAnomalies = computed(() =>
+    filterAnomalies(this._anomalies(), this._filters()),
+  );
+
+  /** Anomalies affichées dans la liste, triées par ordre de traitement. */
+  readonly visibleAnomalies = computed(() => sortBySeverity(this.filteredAnomalies()));
+
+  /** Indicateurs calculés sur la sélection courante (ils suivent les filtres). */
+  readonly kpis = computed(() => computeKpis(this.filteredAnomalies()));
 
   load(): void {
     this._loading.set(true);
@@ -41,5 +54,14 @@ export class AnomalyStore {
         this._loading.set(false);
       },
     });
+  }
+
+  /** Met à jour un ou plusieurs critères sans toucher aux autres. */
+  updateFilters(patch: Partial<AnomalyFilters>): void {
+    this._filters.update((current) => ({ ...current, ...patch }));
+  }
+
+  resetFilters(): void {
+    this._filters.set(EMPTY_FILTERS);
   }
 }

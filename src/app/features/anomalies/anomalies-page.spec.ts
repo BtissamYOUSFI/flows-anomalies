@@ -1,0 +1,113 @@
+import { registerLocaleData } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import localeFr from '@angular/common/locales/fr';
+import { LOCALE_ID } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import dataset from '../../../../public/data/02_Dataset_Anomalies.json';
+import { DATASET_URL } from '../../core/services/anomaly-data.service';
+import { AnomaliesPage } from './anomalies-page';
+
+registerLocaleData(localeFr);
+
+const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Test d'intégration : la page complète alimentée par le JSON fourni
+ * (seul l'appel HTTP est simulé).
+ */
+describe('AnomaliesPage (intégration avec le jeu de données fourni)', () => {
+  let fixture: ComponentFixture<AnomaliesPage>;
+  let el: HTMLElement;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [AnomaliesPage],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: LOCALE_ID, useValue: 'fr-FR' },
+      ],
+    });
+    fixture = TestBed.createComponent(AnomaliesPage);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne(DATASET_URL).flush(dataset);
+    await fixture.whenStable();
+    el = fixture.nativeElement as HTMLElement;
+  });
+
+  const kpi = (id: string) => text(el.querySelector(`[data-testid="${id}"] .kpi-value`));
+  const amount = (currency: string) =>
+    text(el.querySelector(`[data-currency="${currency}"] .kpi-amount-value`));
+  const rowIds = () =>
+    [...el.querySelectorAll('tbody tr[data-id]')].map((tr) => tr.getAttribute('data-id'));
+
+  async function choose(selector: string, value: string) {
+    const select = el.querySelector<HTMLSelectElement>(selector)!;
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+
+  async function search(value: string) {
+    const input = el.querySelector<HTMLInputElement>('#filter-search')!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  it('affiche les indicateurs du jeu de données (devises séparées)', () => {
+    expect(kpi('kpi-total')).toBe('10');
+    expect(kpi('kpi-critical')).toBe('2');
+    expect(amount('EUR')).toBe('23 280 €');
+    expect(amount('MAD')).toBe('35 700 MAD');
+    expect(rowIds().length).toBe(10);
+    expect(rowIds().slice(0, 2).sort()).toEqual(['AN-001', 'AN-004']);
+  });
+
+  it('filtre par gravité et met à jour les indicateurs', async () => {
+    await choose('#filter-severity', 'Critique');
+    expect(rowIds().sort()).toEqual(['AN-001', 'AN-004']);
+    expect(kpi('kpi-total')).toBe('2');
+    expect(amount('EUR')).toBe('12 500 €');
+    expect(amount('MAD')).toBe('15 400 MAD');
+    expect(el.querySelector('[data-testid="kpi-scope"]')).not.toBeNull();
+  });
+
+  it('combine le filtre statut et la recherche', async () => {
+    await choose('#filter-status', 'Ouverte');
+    await search('INV-MA');
+    // Anomalies ouvertes sur des factures marocaines : uniquement en MAD.
+    expect(rowIds().sort()).toEqual(['AN-003', 'AN-006', 'AN-008', 'AN-010']);
+    expect(el.querySelector('[data-currency="EUR"]')).toBeNull();
+    expect(amount('MAD')).toBe('20 300 MAD');
+  });
+
+  it('recherche par nom de fournisseur (partiel, insensible à la casse)', async () => {
+    await search('atlas');
+    // « Atlas Fournitures » (FR et MA) et « Techno Atlas ».
+    expect(rowIds().sort()).toEqual(['AN-001', 'AN-004', 'AN-006']);
+  });
+
+  it('recherche sans tenir compte des accents', async () => {
+    await search('batiment');
+    expect(rowIds()).toEqual(['AN-008']);
+  });
+
+  it('recherche par référence facture exacte', async () => {
+    await search('FAC-FR-260042');
+    expect(rowIds()).toEqual(['AN-002']);
+  });
+
+  it('affiche un message quand aucun résultat, puis réinitialise', async () => {
+    await search('introuvable');
+    expect(rowIds()).toEqual([]);
+    expect(text(el.querySelector('.empty'))).toContain('Aucune anomalie');
+    expect(kpi('kpi-total')).toBe('0');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="reset-filters"]')!.click();
+    await fixture.whenStable();
+    expect(rowIds().length).toBe(10);
+    expect(el.querySelector<HTMLInputElement>('#filter-search')!.value).toBe('');
+  });
+});

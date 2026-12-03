@@ -1,0 +1,53 @@
+<form class="filters" role="search" (submit)="$event.preventDefault()">
+  <div class="field field--search">
+    <label for="filter-search">Recherche</label>
+    <input
+      id="filter-search"
+      type="search"
+      placeholder="Référence facture ou fournisseur"
+      autocomplete="off"
+      [value]="filters().search"
+      (input)="onSearch($any($event.target).value)"
+    />
+  </div>
+
+  <div class="field">
+    <label for="filter-severity">Gravité</label>
+    <select id="filter-severity" (change)="onSeverity($any($event.target).value)">
+      <option value="" [selected]="filters().severity === null">Toutes</option>
+      @for (severity of severities; track severity) {
+        <option [value]="severity" [selected]="filters().severity === severity">{{ severity }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="filter-category">Catégorie</label>
+    <select id="filter-category" (change)="onCategory($any($event.target).value)">
+      <option value="" [selected]="filters().category === null">Toutes</option>
+      @for (category of categories(); track category) {
+        <option [value]="category" [selected]="filters().category === category">{{ category }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="filter-status">Statut</label>
+    <select id="filter-status" (change)="onStatus($any($event.target).value)">
+      <option value="" [selected]="filters().status === null">Tous</option>
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="filters().status === status">{{ status }}</option>
+      }
+    </select>
+  </div>
+
+  <button
+    type="button"
+    class="btn reset"
+    data-testid="reset-filters"
+    [disabled]="!hasActiveFilters()"
+    (click)="reset.emit()"
+  >
+    Réinitialiser
+  </button>
+</form>

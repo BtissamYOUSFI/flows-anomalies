@@ -45,6 +45,53 @@ describe('AnomalyStore', () => {
     expect(store.visibleAnomalies().map((a) => a.id)).toEqual(['B', 'A']);
   });
 
+  describe('filtres', () => {
+    function loadedStore() {
+      const store = setup(() =>
+        of([
+          makeAnomaly({ id: 'A', severity: 'Critique', category: 'TVA', amountHt: 100, currency: 'EUR' }),
+          makeAnomaly({ id: 'B', severity: 'Faible', category: 'Doublon', amountHt: 50, currency: 'MAD' }),
+          makeAnomaly({ id: 'C', severity: 'Critique', category: 'Doublon', amountHt: 30, currency: 'MAD' }),
+        ]),
+      );
+      store.load();
+      return store;
+    }
+
+    it('expose les catégories présentes', () => {
+      expect(loadedStore().categories()).toEqual(['Doublon', 'TVA']);
+    });
+
+    it('applique les filtres à la liste et aux indicateurs', () => {
+      const store = loadedStore();
+      store.updateFilters({ category: 'Doublon' });
+      expect(store.hasActiveFilters()).toBe(true);
+      expect(store.visibleAnomalies().map((a) => a.id)).toEqual(['C', 'B']);
+      expect(store.kpis()).toEqual({
+        total: 2,
+        critical: 1,
+        amountsByCurrency: [{ currency: 'MAD', amount: 80, count: 2 }],
+      });
+    });
+
+    it('cumule les critères successifs', () => {
+      const store = loadedStore();
+      store.updateFilters({ category: 'Doublon' });
+      store.updateFilters({ severity: 'Critique' });
+      expect(store.filters().category).toBe('Doublon');
+      expect(store.visibleAnomalies().map((a) => a.id)).toEqual(['C']);
+    });
+
+    it('réinitialise les filtres', () => {
+      const store = loadedStore();
+      store.updateFilters({ category: 'Doublon', search: 'x' });
+      store.resetFilters();
+      expect(store.hasActiveFilters()).toBe(false);
+      expect(store.visibleAnomalies().length).toBe(3);
+      expect(store.kpis().total).toBe(3);
+    });
+  });
+
   it('indique le chargement en cours', () => {
     const pending = new Subject<Anomaly[]>();
     const store = setup(() => pending);
