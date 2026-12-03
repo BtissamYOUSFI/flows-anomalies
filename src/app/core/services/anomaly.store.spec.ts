@@ -159,6 +159,71 @@ describe('AnomalyStore', () => {
     });
   });
 
+  describe('pagination', () => {
+    /** 12 anomalies ouvertes (A à L) : 2 pages avec 10 lignes par page (taille par défaut). */
+    function loadedStore() {
+      const ids = 'ABCDEFGHIJKL'.split('');
+      const store = setup(() => of(ids.map((id) => makeAnomaly({ id, status: 'Ouverte' }))));
+      store.load();
+      return store;
+    }
+
+    it('découpe la liste triée en pages de 10 par défaut', () => {
+      const store = loadedStore();
+      expect(store.page().pageSize).toBe(10);
+      expect(store.page().items.length).toBe(10);
+      expect(store.page().totalPages).toBe(2);
+      expect(store.page().totalItems).toBe(12);
+    });
+
+    it('navigue entre les pages et borne les numéros invalides', () => {
+      const store = loadedStore();
+      store.goToPage(2);
+      expect(store.page().items.map((a) => a.id)).toEqual(['K', 'L']);
+      store.goToPage(99);
+      expect(store.page().page).toBe(2);
+      store.goToPage(0);
+      expect(store.page().page).toBe(1);
+    });
+
+    it('revient en page 1 quand la taille de page ou les filtres changent', () => {
+      const store = loadedStore();
+      store.goToPage(2);
+      store.setPageSize(25);
+      expect(store.page().page).toBe(1);
+      expect(store.page().totalPages).toBe(1);
+
+      store.setPageSize(10);
+      store.goToPage(2);
+      store.updateFilters({ search: 'fac' });
+      expect(store.page().page).toBe(1);
+
+      store.goToPage(2);
+      store.resetFilters();
+      expect(store.page().page).toBe(1);
+    });
+
+    it('reste sur une page valide quand la liste rétrécit (changement de statut)', () => {
+      const store = loadedStore();
+      store.updateFilters({ status: 'Ouverte' });
+      store.setPageSize(5);
+      store.goToPage(3);
+      expect(store.page().items.map((a) => a.id)).toEqual(['K', 'L']);
+
+      // K et L ne sont plus « Ouverte » : la page 3 n'existe plus, on revient en page 2.
+      store.updateStatus('K', 'Résolue');
+      store.updateStatus('L', 'Résolue');
+      expect(store.page().page).toBe(2);
+      expect(store.page().items.length).toBe(5);
+    });
+
+    it('les indicateurs ne dépendent pas de la page affichée', () => {
+      const store = loadedStore();
+      store.goToPage(2);
+      expect(store.kpis().total).toBe(12);
+    });
+  });
+
   it('indique le chargement en cours', () => {
     const pending = new Subject<Anomaly[]>();
     const store = setup(() => pending);

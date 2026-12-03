@@ -26,11 +26,21 @@
     <app-kpi-cards [kpis]="store.kpis()" [filtered]="store.hasActiveFilters()" />
 
     <div class="workspace" [class.workspace--with-detail]="store.selectedAnomaly()">
+      @let page = store.page();
       <app-anomaly-table
-        [anomalies]="store.visibleAnomalies()"
+        [anomalies]="page.items"
+        [total]="page.totalItems"
         [selectedId]="store.selectedId()"
         (select)="store.select($event)"
-      />
+      >
+        <app-paginator
+          tableFooter
+          [page]="page"
+          [pageSizes]="pageSizes"
+          (pageChange)="store.goToPage($event)"
+          (pageSizeChange)="store.setPageSize($event)"
+        />
+      </app-anomaly-table>
 
       @if (store.selectedAnomaly(); as selected) {
         <app-anomaly-detail

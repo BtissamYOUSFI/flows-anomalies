@@ -49,6 +49,13 @@ describe('AnomaliesPage (intégration avec le jeu de données fourni)', () => {
     await fixture.whenStable();
   }
 
+  const range = () => text(el.querySelector('[data-testid="page-range"]'));
+
+  async function click(selector: string) {
+    el.querySelector<HTMLElement>(selector)!.click();
+    await fixture.whenStable();
+  }
+
   async function search(value: string) {
     const input = el.querySelector<HTMLInputElement>('#filter-search')!;
     input.value = value;
@@ -61,8 +68,61 @@ describe('AnomaliesPage (intégration avec le jeu de données fourni)', () => {
     expect(kpi('kpi-critical')).toBe('2');
     expect(amount('EUR')).toBe('23 280 €');
     expect(amount('MAD')).toBe('35 700 MAD');
-    expect(rowIds().length).toBe(10);
-    expect(rowIds().slice(0, 2).sort()).toEqual(['AN-001', 'AN-004']);
+    // 10 résultats : tous visibles sur une seule page (10 lignes par page par défaut).
+    expect(text(el.querySelector('[data-testid="row-count"]'))).toBe('10 anomalies');
+    expect(rowIds()).toEqual([
+      'AN-004', 'AN-001', 'AN-009', 'AN-006', 'AN-002',
+      'AN-010', 'AN-007', 'AN-003', 'AN-008', 'AN-005',
+    ]);
+  });
+
+  describe('pagination', () => {
+    const prev = () => el.querySelector<HTMLButtonElement>('[data-testid="prev-page"]')!;
+    const next = () => el.querySelector<HTMLButtonElement>('[data-testid="next-page"]')!;
+
+    it('affiche 10 lignes par page par défaut (une seule page ici)', () => {
+      expect(range()).toBe('1–10 sur 10');
+      expect(el.querySelector<HTMLSelectElement>('[data-testid="page-size"]')!.value).toBe('10');
+      expect(prev().disabled).toBe(true);
+      expect(next().disabled).toBe(true);
+      expect(el.querySelector('[data-page="2"]')).toBeNull();
+    });
+
+    it('avec 5 lignes par page, permet d’aller à la page suivante', async () => {
+      await choose('[data-testid="page-size"]', '5');
+      expect(rowIds()).toEqual(['AN-004', 'AN-001', 'AN-009', 'AN-006', 'AN-002']);
+      expect(range()).toBe('1–5 sur 10');
+
+      await click('[data-testid="next-page"]');
+
+      expect(rowIds()).toEqual(['AN-010', 'AN-007', 'AN-003', 'AN-008', 'AN-005']);
+      expect(range()).toBe('6–10 sur 10');
+      expect(next().disabled).toBe(true);
+      expect(el.querySelector('[data-page="2"]')!.getAttribute('aria-current')).toBe('page');
+    });
+
+    it('permet d’aller directement à une page', async () => {
+      await choose('[data-testid="page-size"]', '5');
+      await click('[data-page="2"]');
+      expect(range()).toBe('6–10 sur 10');
+      await click('[data-page="1"]');
+      expect(range()).toBe('1–5 sur 10');
+    });
+
+    it('revient à la première page quand un filtre change', async () => {
+      await choose('[data-testid="page-size"]', '5');
+      await click('[data-testid="next-page"]');
+      await choose('#filter-status', 'Ouverte');
+      expect(range()).toBe('1–5 sur 5');
+      expect(rowIds()).toEqual(['AN-001', 'AN-006', 'AN-010', 'AN-003', 'AN-008']);
+    });
+
+    it('les indicateurs portent sur toute la sélection, pas seulement la page', async () => {
+      await choose('[data-testid="page-size"]', '5');
+      await click('[data-testid="next-page"]');
+      expect(rowIds().length).toBe(5);
+      expect(kpi('kpi-total')).toBe('10');
+    });
   });
 
   it('filtre par gravité et met à jour les indicateurs', async () => {
@@ -160,10 +220,12 @@ describe('AnomaliesPage (intégration avec le jeu de données fourni)', () => {
     expect(rowIds()).toEqual([]);
     expect(text(el.querySelector('.empty'))).toContain('Aucune anomalie');
     expect(kpi('kpi-total')).toBe('0');
+    expect(range()).toBe('Aucun résultat');
 
     el.querySelector<HTMLButtonElement>('[data-testid="reset-filters"]')!.click();
     await fixture.whenStable();
-    expect(rowIds().length).toBe(10);
+    expect(text(el.querySelector('[data-testid="row-count"]'))).toBe('10 anomalies');
+    expect(range()).toBe('1–10 sur 10');
     expect(el.querySelector<HTMLInputElement>('#filter-search')!.value).toBe('');
   });
 });

@@ -111,6 +111,20 @@ describe('AnomalyTable', () => {
     });
   });
 
+  it('affiche le total de résultats fourni (toutes pages confondues)', () => {
+    TestBed.configureTestingModule({
+      imports: [AnomalyTable],
+      providers: [{ provide: LOCALE_ID, useValue: 'fr-FR' }],
+    });
+    const fixture = TestBed.createComponent(AnomalyTable);
+    fixture.componentRef.setInput('anomalies', [makeAnomaly()]);
+    fixture.componentRef.setInput('total', 42);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(text(el.querySelector('[data-testid="row-count"]'))).toBe('42 anomalies');
+    expect(el.querySelectorAll('tbody tr').length).toBe(1);
+  });
+
   it('affiche un message quand la liste est vide', () => {
     const el = render([]);
     expect(text(el.querySelector('.empty'))).toContain('Aucune anomalie');
