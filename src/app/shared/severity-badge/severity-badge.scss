@@ -1,0 +1,32 @@
+.severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &--critical {
+    color: #b91c1c;
+    font-weight: 600;
+  }
+
+  &--high {
+    color: #c2410c;
+  }
+
+  &--medium {
+    color: #a16207;
+  }
+
+  &--low {
+    color: #475569;
+  }
+}

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Anomaly } from '../models/anomaly.model';
 import { computeKpis } from '../utils/anomaly-kpis';
+import { sortBySeverity } from '../utils/anomaly-sort';
 import { AnomalyDataService } from './anomaly-data.service';
 
 /**
@@ -19,6 +20,9 @@ export class AnomalyStore {
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly isEmpty = computed(() => !this._loading() && this._anomalies().length === 0);
+
+  /** Anomalies affichées dans la liste, triées par ordre de traitement. */
+  readonly visibleAnomalies = computed(() => sortBySeverity(this._anomalies()));
 
   /** Indicateurs recalculés automatiquement à chaque changement des anomalies. */
   readonly kpis = computed(() => computeKpis(this._anomalies()));

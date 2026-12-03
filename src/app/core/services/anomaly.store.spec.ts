@@ -34,6 +34,17 @@ describe('AnomalyStore', () => {
     expect(store.kpis().amountsByCurrency.map((a) => a.currency)).toEqual(['EUR', 'MAD']);
   });
 
+  it('expose la liste visible triée par gravité', () => {
+    const store = setup(() =>
+      of([
+        makeAnomaly({ id: 'A', severity: 'Faible' }),
+        makeAnomaly({ id: 'B', severity: 'Critique' }),
+      ]),
+    );
+    store.load();
+    expect(store.visibleAnomalies().map((a) => a.id)).toEqual(['B', 'A']);
+  });
+
   it('indique le chargement en cours', () => {
     const pending = new Subject<Anomaly[]>();
     const store = setup(() => pending);

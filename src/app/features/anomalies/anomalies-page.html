@@ -17,5 +17,6 @@
     <p class="state">Aucune anomalie à afficher.</p>
   } @else {
     <app-kpi-cards [kpis]="store.kpis()" />
+    <app-anomaly-table [anomalies]="store.visibleAnomalies()" />
   }
 </section>

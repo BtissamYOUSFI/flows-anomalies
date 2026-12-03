@@ -1,0 +1,47 @@
+<section class="panel">
+  <header class="panel-header">
+    <h2>Liste des anomalies</h2>
+    <span class="count" data-testid="row-count">
+      {{ anomalies().length }} anomalie{{ anomalies().length > 1 ? 's' : '' }}
+    </span>
+  </header>
+
+  <div class="table-wrapper">
+    <table>
+      <caption class="sr-only">
+        Anomalies financières, triées par gravité décroissante
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Référence facture</th>
+          <th scope="col">Fournisseur</th>
+          <th scope="col">Entité</th>
+          <th scope="col">Catégorie</th>
+          <th scope="col">Gravité</th>
+          <th scope="col">Statut</th>
+          <th scope="col" class="num">Montant HT</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (anomaly of anomalies(); track anomaly.id) {
+          <tr [attr.data-id]="anomaly.id">
+            <td>
+              <span class="ref">{{ anomaly.invoiceRef }}</span>
+              <span class="sub">{{ anomaly.invoiceDate | date: 'dd/MM/yyyy' }}</span>
+            </td>
+            <td>{{ anomaly.supplier }}</td>
+            <td>{{ anomaly.legalEntity }}</td>
+            <td>{{ anomaly.category }}</td>
+            <td><app-severity-badge [severity]="anomaly.severity" /></td>
+            <td><app-status-badge [status]="anomaly.status" /></td>
+            <td class="num">{{ anomaly.amountHt | currency: anomaly.currency : 'symbol' : '1.0-2' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty">Aucune anomalie ne correspond à la sélection.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+.status {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &--open {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  &--in-progress {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &--resolved {
+    background: #dcfce7;
+    color: #166534;
+  }
+}
