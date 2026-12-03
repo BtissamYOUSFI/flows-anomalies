@@ -4,6 +4,10 @@
 
 Il n'y a ni backend, ni API, ni base de données : le JSON est livré comme un fichier statique de l'application.
 
+![Écran des anomalies : filtres, indicateurs et tableau paginé](docs/capture-cockpit.jpg)
+
+*Écran principal avec le jeu de données fourni : 10 anomalies, 2 critiques, montants HT séparés par devise (23 280 € et 35 700 MAD), tableau trié par gravité.*
+
 ---
 
 ## 1. Prérequis
