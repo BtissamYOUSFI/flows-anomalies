@@ -15,6 +15,25 @@
   color: var(--text-muted);
 }
 
+/* Tableau + panneau de détail côte à côte ; empilés sur écran étroit. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+
+  &--with-detail {
+    @media (min-width: 1100px) {
+      grid-template-columns: minmax(0, 1fr) 380px;
+    }
+  }
+}
+
+.workspace-detail {
+  position: sticky;
+  top: 1rem;
+}
+
 .state {
   padding: 1.5rem;
   background: var(--surface);

@@ -55,8 +55,20 @@ tbody tr:last-child td {
   border-bottom: none;
 }
 
+tbody tr[data-id] {
+  cursor: pointer;
+}
+
 tbody tr:hover td {
   background: #f8fafc;
+}
+
+tbody tr.selected td {
+  background: #eff6ff;
+}
+
+tbody tr.selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .num {
@@ -67,9 +79,25 @@ tbody tr:hover td {
 
 .ref {
   display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+  text-align: left;
   font-weight: 600;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: 0.85rem;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 .sub {

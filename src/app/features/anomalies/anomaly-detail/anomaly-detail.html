@@ -1,0 +1,49 @@
+@let a = anomaly();
+<aside class="detail" aria-labelledby="detail-title" data-testid="anomaly-detail">
+  <header class="detail-header">
+    <div>
+      <p class="eyebrow">Anomalie {{ a.id }}</p>
+      <h2 id="detail-title">{{ a.invoiceRef }}</h2>
+    </div>
+    <button
+      type="button"
+      class="close"
+      aria-label="Fermer le détail"
+      data-testid="close-detail"
+      (click)="close.emit()"
+    >
+      ✕
+    </button>
+  </header>
+
+  <div class="badges">
+    <app-severity-badge [severity]="a.severity" />
+    <app-status-badge [status]="a.status" />
+  </div>
+
+  <section class="block">
+    <h3>Description</h3>
+    <p class="description">{{ a.description }}</p>
+    <p class="rule">
+      Règle de contrôle : <code data-testid="rule-code">{{ a.ruleCode }}</code>
+    </p>
+  </section>
+
+  <section class="block">
+    <h3>Facture</h3>
+    <dl>
+      <dt>Montant HT</dt>
+      <dd class="amount">{{ a.amountHt | currency: a.currency : 'symbol' : '1.2-2' }}</dd>
+      <dt>Devise</dt>
+      <dd>{{ a.currency }}</dd>
+      <dt>Date de facture</dt>
+      <dd>{{ a.invoiceDate | date: 'longDate' }}</dd>
+      <dt>Fournisseur</dt>
+      <dd>{{ a.supplier }}</dd>
+      <dt>Entité juridique</dt>
+      <dd>{{ a.legalEntity }}</dd>
+      <dt>Catégorie</dt>
+      <dd>{{ a.category }}</dd>
+    </dl>
+  </section>
+</aside>

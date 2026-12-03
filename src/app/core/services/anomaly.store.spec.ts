@@ -92,6 +92,28 @@ describe('AnomalyStore', () => {
     });
   });
 
+  describe('sélection', () => {
+    it('expose l’anomalie sélectionnée puis la désélectionne', () => {
+      const store = setup(() => of([makeAnomaly({ id: 'A' }), makeAnomaly({ id: 'B' })]));
+      store.load();
+      expect(store.selectedAnomaly()).toBeNull();
+
+      store.select('B');
+      expect(store.selectedId()).toBe('B');
+      expect(store.selectedAnomaly()?.id).toBe('B');
+
+      store.clearSelection();
+      expect(store.selectedAnomaly()).toBeNull();
+    });
+
+    it('retourne null pour un identifiant inconnu', () => {
+      const store = setup(() => of([makeAnomaly({ id: 'A' })]));
+      store.load();
+      store.select('ZZZ');
+      expect(store.selectedAnomaly()).toBeNull();
+    });
+  });
+
   it('indique le chargement en cours', () => {
     const pending = new Subject<Anomaly[]>();
     const store = setup(() => pending);

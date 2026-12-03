@@ -71,6 +71,46 @@ describe('AnomalyTable', () => {
     ]);
   });
 
+  describe('sélection', () => {
+    function renderWithSelection(selectedId: string | null) {
+      TestBed.configureTestingModule({
+        imports: [AnomalyTable],
+        providers: [{ provide: LOCALE_ID, useValue: 'fr-FR' }],
+      });
+      const fixture = TestBed.createComponent(AnomalyTable);
+      fixture.componentRef.setInput('anomalies', [
+        makeAnomaly({ id: 'AN-001' }),
+        makeAnomaly({ id: 'AN-002', invoiceRef: 'FAC-FR-260042' }),
+      ]);
+      fixture.componentRef.setInput('selectedId', selectedId);
+      fixture.detectChanges();
+      const selected: string[] = [];
+      fixture.componentInstance.select.subscribe((id) => selected.push(id));
+      return { el: fixture.nativeElement as HTMLElement, selected };
+    }
+
+    it('émet l’identifiant au clic sur une ligne', () => {
+      const { el, selected } = renderWithSelection(null);
+      el.querySelector<HTMLElement>('tr[data-id="AN-002"] td:nth-child(2)')!.click();
+      expect(selected).toEqual(['AN-002']);
+    });
+
+    it('émet une seule fois au clic sur le bouton de la référence', () => {
+      const { el, selected } = renderWithSelection(null);
+      el.querySelector<HTMLButtonElement>('tr[data-id="AN-002"] button.ref')!.click();
+      expect(selected).toEqual(['AN-002']);
+    });
+
+    it('met en évidence la ligne sélectionnée', () => {
+      const { el } = renderWithSelection('AN-002');
+      expect(el.querySelector('tr[data-id="AN-002"]')!.classList).toContain('selected');
+      expect(el.querySelector('tr[data-id="AN-001"]')!.classList).not.toContain('selected');
+      expect(
+        el.querySelector('tr[data-id="AN-002"] button.ref')!.getAttribute('aria-pressed'),
+      ).toBe('true');
+    });
+  });
+
   it('affiche un message quand la liste est vide', () => {
     const el = render([]);
     expect(text(el.querySelector('.empty'))).toContain('Aucune anomalie');

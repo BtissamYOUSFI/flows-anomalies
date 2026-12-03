@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Anomaly } from '../../../core/models/anomaly.model';
 import { SeverityBadge } from '../../../shared/severity-badge/severity-badge';
 import { StatusBadge } from '../../../shared/status-badge/status-badge';
@@ -14,4 +14,8 @@ import { StatusBadge } from '../../../shared/status-badge/status-badge';
 })
 export class AnomalyTable {
   readonly anomalies = input.required<readonly Anomaly[]>();
+  readonly selectedId = input<string | null>(null);
+
+  /** Émis au clic sur une ligne (ou sur le bouton de la référence, accessible au clavier). */
+  readonly select = output<string>();
 }

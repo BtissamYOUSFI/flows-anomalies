@@ -99,6 +99,22 @@ describe('AnomaliesPage (intégration avec le jeu de données fourni)', () => {
     expect(rowIds()).toEqual(['AN-002']);
   });
 
+  it('ouvre le détail au clic sur une ligne, puis le ferme', async () => {
+    const detail = () => el.querySelector('[data-testid="anomaly-detail"]');
+    expect(detail()).toBeNull();
+
+    el.querySelector<HTMLElement>('tr[data-id="AN-003"]')!.click();
+    await fixture.whenStable();
+    expect(text(detail()!.querySelector('h2'))).toBe('INV-MA-260018');
+    expect(text(detail())).toContain('Adresse de facturation incomplète.');
+    expect(text(detail())).toContain('MISSING_BILLING_ADDRESS');
+    expect(el.querySelector('tr[data-id="AN-003"]')!.classList).toContain('selected');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="close-detail"]')!.click();
+    await fixture.whenStable();
+    expect(detail()).toBeNull();
+  });
+
   it('affiche un message quand aucun résultat, puis réinitialise', async () => {
     await search('introuvable');
     expect(rowIds()).toEqual([]);

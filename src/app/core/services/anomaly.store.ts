@@ -18,11 +18,14 @@ export class AnomalyStore {
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
   private readonly _filters = signal<AnomalyFilters>(EMPTY_FILTERS);
+  /** On mémorise l'identifiant (et non l'objet) pour toujours afficher la version à jour. */
+  private readonly _selectedId = signal<string | null>(null);
 
   readonly anomalies = this._anomalies.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly filters = this._filters.asReadonly();
+  readonly selectedId = this._selectedId.asReadonly();
   readonly isEmpty = computed(() => !this._loading() && this._anomalies().length === 0);
 
   /** Options du filtre catégorie, issues des données. */
@@ -39,6 +42,11 @@ export class AnomalyStore {
 
   /** Indicateurs calculés sur la sélection courante (ils suivent les filtres). */
   readonly kpis = computed(() => computeKpis(this.filteredAnomalies()));
+
+  /** Anomalie consultée dans le panneau de détail (null si aucune). */
+  readonly selectedAnomaly = computed(
+    () => this._anomalies().find((a) => a.id === this._selectedId()) ?? null,
+  );
 
   load(): void {
     this._loading.set(true);
@@ -63,5 +71,13 @@ export class AnomalyStore {
 
   resetFilters(): void {
     this._filters.set(EMPTY_FILTERS);
+  }
+
+  select(id: string): void {
+    this._selectedId.set(id);
+  }
+
+  clearSelection(): void {
+    this._selectedId.set(null);
   }
 }

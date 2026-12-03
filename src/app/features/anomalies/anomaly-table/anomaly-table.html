@@ -9,7 +9,8 @@
   <div class="table-wrapper">
     <table>
       <caption class="sr-only">
-        Anomalies financières, triées par gravité décroissante
+        Anomalies financières, triées par gravité décroissante. Sélectionnez une référence pour
+        afficher le détail.
       </caption>
       <thead>
         <tr>
@@ -24,9 +25,21 @@
       </thead>
       <tbody>
         @for (anomaly of anomalies(); track anomaly.id) {
-          <tr [attr.data-id]="anomaly.id">
+          <!-- Le clic sur la ligne suffit : le clic du bouton remonte jusqu'à elle (un seul événement). -->
+          <tr
+            [attr.data-id]="anomaly.id"
+            [class.selected]="anomaly.id === selectedId()"
+            (click)="select.emit(anomaly.id)"
+          >
             <td>
-              <span class="ref">{{ anomaly.invoiceRef }}</span>
+              <button
+                type="button"
+                class="ref"
+                [attr.aria-pressed]="anomaly.id === selectedId()"
+                [attr.aria-label]="'Voir le détail de la facture ' + anomaly.invoiceRef"
+              >
+                {{ anomaly.invoiceRef }}
+              </button>
               <span class="sub">{{ anomaly.invoiceDate | date: 'dd/MM/yyyy' }}</span>
             </td>
             <td>{{ anomaly.supplier }}</td>
